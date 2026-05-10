@@ -9,5 +9,6 @@ import org.springframework.data.domain.Pageable;
 public interface ICustomerService {
     CustomerResponse create(CreateCustomerRequest customer);
     CustomerResponse findById(Long id);
+    CustomerResponse findByDni(String dni);
     Page<CustomerResponse> findAll(Pageable pageable);
 }

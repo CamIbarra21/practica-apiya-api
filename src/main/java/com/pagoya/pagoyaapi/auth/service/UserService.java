@@ -32,7 +32,6 @@ public class UserService implements IUserService {
                 .orElseThrow(() -> new ResourceNotFoundException("Rol CUSTOMER no encontrado"));
 
         User user = userMapper.toEntity(userRequest);
-        user.setVerified(true);
         user.setRole(role);
 
         return userMapper.toResponse(userRepository.save(user));

@@ -48,6 +48,13 @@ public class CustomerService implements ICustomerService {
     }
 
     @Override
+    public CustomerResponse findByDni(String dni) {
+        return customerRepository.findByDni(dni)
+                .map(customerMapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente con DNI " + dni + " no encontrado"));
+    }
+
+    @Override
     public Page<CustomerResponse> findAll(Pageable pageable) {
         return customerRepository.findAll(pageable)
                 .map(customerMapper::toResponse);

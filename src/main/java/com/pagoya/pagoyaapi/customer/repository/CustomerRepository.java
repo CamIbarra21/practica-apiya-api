@@ -9,4 +9,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     boolean existsByDni(String dni);
     boolean existsByUser_Id(Long userId);
     Optional<Customer> findByUser_Id(Long userId);
+    Optional<Customer> findByDni(String dni);
 }
