@@ -1,7 +1,9 @@
 package com.pagoya.pagoyaapi.auth.service;
 
+import com.pagoya.pagoyaapi.auth.dto.RegisterUserRequest;
+import com.pagoya.pagoyaapi.auth.dto.UserResponse;
 import com.pagoya.pagoyaapi.auth.model.User;
 
 public interface IUserService {
-    User register(User user);
+    UserResponse register(RegisterUserRequest user);
 }

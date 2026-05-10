@@ -1,8 +1,13 @@
 package com.pagoya.pagoyaapi.customer.service;
 
+import com.pagoya.pagoyaapi.customer.dto.CreateCustomerRequest;
+import com.pagoya.pagoyaapi.customer.dto.CustomerResponse;
 import com.pagoya.pagoyaapi.customer.model.Customer;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ICustomerService {
-    Customer create(Customer customer);
-    Customer findById(Long id);
+    CustomerResponse create(CreateCustomerRequest customer);
+    CustomerResponse findById(Long id);
+    Page<CustomerResponse> findAll(Pageable pageable);
 }

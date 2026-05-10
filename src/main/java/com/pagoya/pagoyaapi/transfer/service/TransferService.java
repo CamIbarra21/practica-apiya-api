@@ -7,6 +7,8 @@ import com.pagoya.pagoyaapi.transfer.model.Transfer;
 import com.pagoya.pagoyaapi.transfer.model.TransferStatus;
 import com.pagoya.pagoyaapi.transfer.repository.TranferRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
@@ -93,4 +95,5 @@ public class TransferService implements ITransferService{
     public List<Transfer> findByAccountNumber(String accountNumber) {
         return transferRepository.findBySourceAccount_AccountNumber(accountNumber);
     }
+
 }
