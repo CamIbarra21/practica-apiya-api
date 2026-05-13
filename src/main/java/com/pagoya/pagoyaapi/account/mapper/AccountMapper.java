@@ -12,6 +12,8 @@ public interface AccountMapper {
     @Mapping(target = "id", ignore = true)
     Account toEntity(CreateAccountRequest request);
 
+    @Mapping(target = "customerId", source = "customer.id")
     AccountResponse toResponse(Account account);
+
     AccountBalanceResponse toBalance(Account account);
 }

@@ -11,5 +11,6 @@ public interface CustomerMapper {
     @Mapping(target = "id", ignore = true)
     Customer toEntity(CreateCustomerRequest request);
 
+    @Mapping(target = "userId", source = "user.id")
     CustomerResponse toResponse(Customer customer);
 }

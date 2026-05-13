@@ -3,9 +3,12 @@ package com.pagoya.pagoyaapi.transfer.service;
 import com.pagoya.pagoyaapi.account.model.Account;
 import com.pagoya.pagoyaapi.account.model.AccountStatus;
 import com.pagoya.pagoyaapi.account.repository.AccountRepository;
+import com.pagoya.pagoyaapi.shared.exception.*;
+import com.pagoya.pagoyaapi.transfer.dto.*;
+import com.pagoya.pagoyaapi.transfer.mapper.TransferMapper;
 import com.pagoya.pagoyaapi.transfer.model.Transfer;
 import com.pagoya.pagoyaapi.transfer.model.TransferStatus;
-import com.pagoya.pagoyaapi.transfer.repository.TranferRepository;
+import com.pagoya.pagoyaapi.transfer.repository.TransferRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -21,33 +25,34 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class TransferService implements ITransferService{
-    private final TranferRepository transferRepository;
+    private final TransferRepository transferRepository;
     private final AccountRepository accountRepository;
+    private final TransferMapper transferMapper;
     private final RestTemplate restTemplate;
 
     @Override
     @Transactional
-    public Transfer transfer(Transfer transfer) {
-        if (transfer.getSourceAccount() == null ||
-                transfer.getSourceAccount().getAccountNumber() == null) {
-            throw new RuntimeException("La cuenta origen es obligatoria");
+    public TransferResponse transfer(CreateTransferRequest transferRequest) {
+        /*
+        if (transferRequest.sourceAccountNumber() == null) {
+            throw new ResourceNotFoundException("La cuenta origen es obligatoria");
         }
-        if (transfer.getTargetAccount() == null ||
-                transfer.getTargetAccount().getAccountNumber() == null) {
-            throw new RuntimeException("La cuenta destino es obligatoria");
-        }
-        String sourceNumber = transfer.getSourceAccount().getAccountNumber();
-        String targetNumber = transfer.getTargetAccount().getAccountNumber();
+        if (transferRequest.targetAccountNumber() == null) {
+            throw new ResourceNotFoundException("La cuenta destino es obligatoria");
+        }*/
+        String sourceNumber = transferRequest.sourceAccountNumber();
+        String targetNumber = transferRequest.targetAccountNumber();
 
         // RN-10: No se puede transferir a la misma cuenta de origen
         if (sourceNumber.equals(targetNumber)) {
-            throw new RuntimeException("La cuenta origen y destino no pueden ser la misma");
+            throw new SameAccountTransferException();
         }
 
         // RN-09: El monto minimo es S/. 1.00
-        if (transfer.getAmount().compareTo(BigDecimal.ONE) < 0) {
-            throw new RuntimeException("El monto minimo de transferencia es S/.1.00");
-        }
+        /*
+        if (transferRequest.amount().compareTo(BigDecimal.ONE) < 0) {
+            throw new BusinessRuleException("El monto minimo de transferencia es S/.1.00");
+        }*/
         Account source = accountRepository.findByAccountNumber(sourceNumber)
                 .orElseThrow(() -> new RuntimeException("Cuenta origen no encontrada"));
         Account target = accountRepository.findByAccountNumber(targetNumber)
@@ -55,33 +60,45 @@ public class TransferService implements ITransferService{
 
         // RN-05: La cuenta origen debe estar activa
         if (source.getStatus() != AccountStatus.ACTIVE) {
-            throw new RuntimeException("La cuenta origen no esta operativa");
+            throw new AccountNotOperativeException();
         }
 
         // RN-11: Validar saldo antes de consultar tipo de cambio
-        if (source.getBalance().compareTo(transfer.getAmount()) < 0) {
-            throw new RuntimeException("Saldo insuficiente");
+        if (source.getBalance().compareTo(transferRequest.amount()) < 0) {
+            throw new InsufficientBalanceException();
         }
-        BigDecimal finalAmount = transfer.getAmount();
+        BigDecimal finalAmount = transferRequest.amount();
         BigDecimal rate = null;
 
         // RN-12: Calcular monto con tipo de cambio del momento
-        if (transfer.getCurrency() != null && !transfer.getCurrency().equals("PEN")) {
-            rate = getExchangeRate(transfer.getCurrency());
-            finalAmount = transfer.getAmount().multiply(rate);
+        if (transferRequest.currency() != null && !transferRequest.currency().equals("PEN")) {
+            rate = getExchangeRate(transferRequest.currency());
+            finalAmount = transferRequest.amount().multiply(rate);
         }
-        source.setBalance(source.getBalance().subtract(transfer.getAmount()));
+        source.setBalance(source.getBalance().subtract(transferRequest.amount()));
         target.setBalance(target.getBalance().add(finalAmount));
         accountRepository.save(source);
         accountRepository.save(target);
 
+        Transfer transfer = Transfer.builder()
+                .sourceAccount(source)
+                .targetAccount(target)
+                .amount(transferRequest.amount())
+                .currency(transferRequest.currency())
+                .exchangeRate(rate)
+                .status(TransferStatus.COMPLETED)
+                .createdAt(LocalDateTime.now())
+                .build();
+
         // RN-14: Registrar fecha, hora y tipo de cambio
-        transfer.setSourceAccount(source);
-        transfer.setTargetAccount(target);
-        transfer.setExchangeRate(rate);
-        transfer.setStatus(TransferStatus.COMPLETED);
-        transfer.setCreatedAt(LocalDateTime.now());
-        return transferRepository.save(transfer);
+        //transfer.setSourceAccount(source);
+        //transfer.setTargetAccount(target);
+        //transfer.setExchangeRate(rate);
+        //transfer.setStatus(TransferStatus.COMPLETED);
+        //transfer.setCreatedAt(LocalDateTime.now());
+
+        // transferRepository.save(transfer)
+        return transferMapper.toResponse(transferRepository.save(transfer));
     }
 
     private BigDecimal getExchangeRate(String currency) {
@@ -91,9 +108,44 @@ public class TransferService implements ITransferService{
         return new BigDecimal(rates.get(currency).toString());
     }
 
+    /*
     @Override
-    public List<Transfer> findByAccountNumber(String accountNumber) {
+    public List<TransferResponse> findByAccountNumber(String accountNumber) {
         return transferRepository.findBySourceAccount_AccountNumber(accountNumber);
+    }*/
+
+    @Override
+    public Page<TransferResponse> findByAccountNumber(String accountNumber, Pageable pageable) {
+        return transferRepository.findBySourceAccount_AccountNumber(accountNumber, pageable)
+                .map(transferMapper::toResponse);
     }
 
+    @Override
+    public List<TransferByCurrencyReport> reportByCurrency() {
+        return transferRepository.reportByCurrencyRaw().stream()
+                .map(r -> new TransferByCurrencyReport(
+                        (String) r[0],
+                        ((Number) r[1]).longValue(),
+                        (BigDecimal) r[2]))
+                .toList();
+    }
+
+    @Override
+    public List<TransferByDayReport> reportByDay(LocalDate from, LocalDate to) {
+        return transferRepository.reportByDayRaw(from, to).stream()
+                .map(r -> new TransferByDayReport(
+                        ((java.sql.Date) r[0]).toLocalDate(),
+                        ((Number) r[1]).longValue(),
+                        (BigDecimal) r[2]))
+                .toList();
+    }
+
+    @Override
+    public List<TransferByStatusReport> reportByStatus() {
+        return transferRepository.reportByStatusRaw().stream()
+                .map(r -> new TransferByStatusReport(
+                        (String) r[0],
+                        ((Number) r[1]).longValue()))
+                .toList();
+    }
 }

@@ -1,10 +1,13 @@
 package com.pagoya.pagoyaapi.customer.service;
 
+import com.pagoya.pagoyaapi.auth.model.User;
+import com.pagoya.pagoyaapi.auth.repository.UserRepository;
 import com.pagoya.pagoyaapi.customer.dto.CreateCustomerRequest;
 import com.pagoya.pagoyaapi.customer.dto.CustomerResponse;
 import com.pagoya.pagoyaapi.customer.mapper.CustomerMapper;
 import com.pagoya.pagoyaapi.customer.model.Customer;
 import com.pagoya.pagoyaapi.customer.repository.CustomerRepository;
+import com.pagoya.pagoyaapi.shared.exception.BusinessRuleException;
 import com.pagoya.pagoyaapi.shared.exception.CustomerProfileAlreadyExistsException;
 import com.pagoya.pagoyaapi.shared.exception.DniAlreadyExistsException;
 import com.pagoya.pagoyaapi.shared.exception.ResourceNotFoundException;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerService implements ICustomerService {
     private final CustomerRepository customerRepository;
     private final CustomerMapper customerMapper;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -32,10 +36,14 @@ public class CustomerService implements ICustomerService {
         }
 
         if (customerRepository.existsByUser_Id(customerRequest.userId())) {
-            throw new RuntimeException("El usuario ya tiene un perfil de cliente");
+            throw new BusinessRuleException("El usuario ya tiene un perfil de cliente");
         }
 
         Customer customer = customerMapper.toEntity((customerRequest));
+
+        User user = userRepository.findById(customerRequest.userId())
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        customer.setUser(user);
 
         return customerMapper.toResponse(customerRepository.save(customer));
     }
