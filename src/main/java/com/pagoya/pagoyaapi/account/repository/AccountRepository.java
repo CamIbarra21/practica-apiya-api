@@ -12,6 +12,7 @@ import java.util.Optional;
 
 public interface AccountRepository extends JpaRepository<Account, Long> {
     boolean existsByCustomer_DniAndType(String customerId, AccountType type);
+    boolean existsByAccountNumber(String accountNumber);
     Optional<Account> findByAccountNumber(String accountNumber);
     Page<Account> findByCustomer_Dni(String dni, Pageable pageable);
 

@@ -35,10 +35,10 @@ public class BillingController {
         return ResponseEntity.ok(PageResponse.from(billingService.findByCustomer(customer_id, pageable)));
     }
 
-    @GetMapping("/customer/{customerId}/by-category")
+    @GetMapping("/customer/{customer_id}/by-category")
     public List<BillingByCategoryResponse> getByCategory(
-            @RequestParam Long customerId
+            @PathVariable Long customer_id
     ) {
-        return billingService.getByCategory(customerId);
+        return billingService.getByCategory(customer_id);
     }
 }

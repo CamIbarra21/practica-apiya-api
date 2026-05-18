@@ -7,6 +7,7 @@ import com.pagoya.pagoyaapi.billing.mapper.BillingMapper;
 import com.pagoya.pagoyaapi.billing.model.Billing;
 import com.pagoya.pagoyaapi.billing.model.BillingStatus;
 import com.pagoya.pagoyaapi.billing.model.ServiceProvider;
+import com.pagoya.pagoyaapi.billing.model.ServiceProviderCategory;
 import com.pagoya.pagoyaapi.billing.repository.BillingRepository;
 import com.pagoya.pagoyaapi.billing.repository.ServiceProviderRepository;
 import com.pagoya.pagoyaapi.customer.model.Customer;
@@ -73,7 +74,8 @@ public class BillingService implements IBillingService {
             throw new ResourceNotFoundException("No existe el cliente indicado");
         return  billingRepository.getByCategoriesRaw(customerId).stream()
                 .map(r -> new BillingByCategoryResponse(
-                        (String) r[0],
+                        //(String) r[0],
+                        ServiceProviderCategory.values()[Integer.parseInt((String) r[0])].name(),
                         ((Number) r[1]).longValue(),
                         (BigDecimal) r[2]
                 )).toList();

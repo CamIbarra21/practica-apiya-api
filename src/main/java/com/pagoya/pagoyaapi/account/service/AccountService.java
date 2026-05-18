@@ -1,9 +1,6 @@
 package com.pagoya.pagoyaapi.account.service;
 
-import com.pagoya.pagoyaapi.account.dto.AccountBalanceResponse;
-import com.pagoya.pagoyaapi.account.dto.AccountResponse;
-import com.pagoya.pagoyaapi.account.dto.AccountSummaryReport;
-import com.pagoya.pagoyaapi.account.dto.CreateAccountRequest;
+import com.pagoya.pagoyaapi.account.dto.*;
 import com.pagoya.pagoyaapi.account.mapper.AccountMapper;
 import com.pagoya.pagoyaapi.account.model.Account;
 import com.pagoya.pagoyaapi.account.model.AccountStatus;
@@ -80,5 +77,18 @@ public class AccountService implements IAccountService {
                         ((Number) r[2]).longValue(),
                         (BigDecimal) r[3]))
                 .toList();
+    }
+
+    @Override
+    public AccountBalanceResponse updateBalance(UpdateAccountAmountRequest request) {
+        //if(!accountRepository.existsByAccountNumber(request.accountNumber()))
+        //    throw new ResourceNotFoundException("Cuenta no encontrada");
+
+        Account account = accountRepository.findByAccountNumber(request.accountNumber())
+                .orElseThrow(() -> new ResourceNotFoundException(("Cuenta no enocntrada")));
+
+        account.setBalance(account.getBalance().add(request.amount()));
+
+        return accountMapper.toBalance(accountRepository.save(account));
     }
 }

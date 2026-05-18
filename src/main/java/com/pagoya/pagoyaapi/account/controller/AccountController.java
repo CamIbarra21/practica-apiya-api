@@ -3,6 +3,7 @@ package com.pagoya.pagoyaapi.account.controller;
 import com.pagoya.pagoyaapi.account.dto.AccountBalanceResponse;
 import com.pagoya.pagoyaapi.account.dto.AccountResponse;
 import com.pagoya.pagoyaapi.account.dto.CreateAccountRequest;
+import com.pagoya.pagoyaapi.account.dto.UpdateAccountAmountRequest;
 import com.pagoya.pagoyaapi.account.model.Account;
 import com.pagoya.pagoyaapi.account.service.IAccountService;
 import com.pagoya.pagoyaapi.shared.pagination.PageResponse;
@@ -36,5 +37,10 @@ public class AccountController {
             @PageableDefault(size = 10, sort = "id") Pageable pageable
     ) {
         return ResponseEntity.ok(PageResponse.from(accountService.findByCustomer(customerDni, pageable)));
+    }
+
+    @PutMapping("/balance")
+    public ResponseEntity<AccountBalanceResponse> updateBalance(@Valid @RequestBody UpdateAccountAmountRequest request) {
+        return ResponseEntity.ok(accountService.updateBalance(request));
     }
 }

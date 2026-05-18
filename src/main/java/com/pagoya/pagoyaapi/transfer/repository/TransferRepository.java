@@ -18,10 +18,10 @@ public interface TransferRepository extends JpaRepository<Transfer, Long> {
             nativeQuery = true)
     List<Object[]> reportByCurrencyRaw();
 
-    @Query(value = "SELECT * FROM fn_transfer_report_by_day(:from, :to)",
+    @Query(value = "SELECT * FROM fn_transfer_report_by_day(:p_from, :p_from)",
             nativeQuery = true)
-    List<Object[]> reportByDayRaw(@Param("from") LocalDate from,
-                                  @Param("to") LocalDate to);
+    List<Object[]> reportByDayRaw(@Param("p_from") java.sql.Date from,
+                                  @Param("p_from") java.sql.Date to);
 
     @Query(value = "SELECT * FROM fn_transfer_report_by_status()",
             nativeQuery = true)

@@ -12,6 +12,6 @@ public record BillingResponse(
         BigDecimal amount,
         BillingStatus status,
         LocalDateTime paidAt,
-        Long serviceProviderName
+        String serviceProviderName
 ) {
 }

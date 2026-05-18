@@ -15,7 +15,7 @@ public interface BillingRepository extends JpaRepository<Billing, Long> {
     Page<Billing> findByCustomer_Id(Long customerId, Pageable pageable);
     boolean existsByCustomer_IdAndServiceProvider_IdAndBillCode(Long customerId, Long serviceId, String billCode);
 
-    @Query(value = "SELECT * FROM fn_get_by_categories(:customer_id)",
+    @Query(value = "SELECT * FROM fn_get_by_categories(:p_customer_id)",
            nativeQuery = true)
-    List<Object[]> getByCategoriesRaw(@Param("customer_id") Long customer_id);
+    List<Object[]> getByCategoriesRaw(@Param("p_customer_id") Long customerId);
 }

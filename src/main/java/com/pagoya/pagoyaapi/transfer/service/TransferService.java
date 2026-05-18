@@ -132,7 +132,7 @@ public class TransferService implements ITransferService{
 
     @Override
     public List<TransferByDayReport> reportByDay(LocalDate from, LocalDate to) {
-        return transferRepository.reportByDayRaw(from, to).stream()
+        return transferRepository.reportByDayRaw(java.sql.Date.valueOf(from), java.sql.Date.valueOf(to)).stream()
                 .map(r -> new TransferByDayReport(
                         ((java.sql.Date) r[0]).toLocalDate(),
                         ((Number) r[1]).longValue(),
